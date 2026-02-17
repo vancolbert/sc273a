@@ -35,7 +35,7 @@
 #endif
 
 
-#define BUFFERSIZE 512u
+#define BUFFERSIZE 1048576u
 
 /* For every block, except the first:
  *   buffer points to a block that is BUFFERSIZE long that holds the data

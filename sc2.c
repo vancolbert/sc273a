@@ -142,12 +142,12 @@ static char *extensions[] = { ".inc", ".sma", ".small" };
   pushstk((stkitem)inpf);
   pushstk((stkitem)inpfname);   /* pointer to current file name */
   pushstk((stkitem)curlibrary);
-  pushstk((stkitem)iflevel);
+  pushstk((stkitem)(uintptr_t)iflevel);
   assert(!SKIPPING);
   assert(skiplevel==iflevel);   /* these two are always the same when "parsing" */
-  pushstk((stkitem)sc_is_utf8);
-  pushstk((stkitem)icomment);
-  pushstk((stkitem)fcurrent);
+  pushstk((stkitem)(uintptr_t)sc_is_utf8);
+  pushstk((stkitem)(uintptr_t)icomment);
+  pushstk((stkitem)(uintptr_t)fcurrent);
   pushstk((stkitem)fline);
   inpfname=duplicatestring(name);/* set name of include file */
   if (inpfname==NULL)
@@ -303,10 +303,10 @@ static void readline(unsigned char *line)
         return;
       } /* if */
       fline=i;
-      fcurrent=(short)popstk();
-      icomment=(short)popstk();
-      sc_is_utf8=(short)popstk();
-      iflevel=(short)popstk();
+      fcurrent=(uintptr_t)popstk();
+      icomment=(uintptr_t)popstk();
+      sc_is_utf8=(uintptr_t)popstk();
+      iflevel=(uintptr_t)popstk();
       skiplevel=iflevel;        /* this condition held before including the file */
       assert(!SKIPPING);        /* idem ditto */
       curlibrary=(constvalue *)popstk();

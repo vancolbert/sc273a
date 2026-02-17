@@ -4422,7 +4422,7 @@ static void test(int label,int parens,int invert)
     #endif
   } /* if */
 
-  pushstk((stkitem)sc_intest);
+  pushstk((stkitem)(uintptr_t)sc_intest);
   sc_intest=TRUE;
   if (parens)
     needtoken('(');
@@ -4441,7 +4441,7 @@ static void test(int label,int parens,int invert)
     error(33,ptr);              /* array must be indexed */
   } /* if */
   if (ident==iCONSTEXPR) {      /* constant expression */
-    sc_intest=(short)popstk();  /* restore stack */
+    sc_intest=(uintptr_t)popstk();  /* restore stack */
     stgdel(index,cidx);
     if (constval) {             /* code always executed */
       error(206);               /* redundant test: always non-zero */
@@ -4463,7 +4463,7 @@ static void test(int label,int parens,int invert)
   else
     jmp_eq0(label);             /* jump to label if false (equal to 0) */
   endexpr(TRUE);                /* end expression (give optimizer a chance) */
-  sc_intest=(short)popstk();    /* double typecast to avoid warning with Microsoft C */
+  sc_intest=(uintptr_t)popstk();    /* double typecast to avoid warning with Microsoft C */
   if (localstaging) {
     stgout(0);                  /* output queue from the very beginning (see
                                  * assert() when localstaging is set to TRUE) */
@@ -4657,7 +4657,7 @@ static void doswitch(void)
       if (swdefault!=FALSE)
         error(15);        /* "default" case must be last in switch statement */
       lbl_case=getlabel();
-      pushstk((stkitem)sc_allowtags);
+      pushstk((stkitem)(uintptr_t)sc_allowtags);
       sc_allowtags=FALSE; /* do not allow tagnames here */
       do {
         casecount++;
@@ -4713,7 +4713,7 @@ static void doswitch(void)
         } /* if */
       } while (matchtoken(','));
       needtoken(':');                   /* ':' ends the case */
-      sc_allowtags=(short)popstk();     /* reset */
+      sc_allowtags=(uintptr_t)popstk();     /* reset */
       setlabel(lbl_case);
       statement(NULL,FALSE);
       jumplabel(lbl_exit);

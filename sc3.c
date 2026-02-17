@@ -987,13 +987,13 @@ static int hier13(value *lval)
       error(lval->constval ? 206 : 205);        /* redundant test */
     } /* if */
     jmp_eq0(flab1);             /* go to second expression if primary register==0 */
-    pushstk((stkitem)sc_allowtags);
+    pushstk((stkitem)(uintptr_t)sc_allowtags);
     sc_allowtags=FALSE;         /* do not allow tagnames here (colon is a special token) */
     if (hier13(lval))
       rvalue(lval);
     if (lval->ident==iCONSTEXPR)        /* load constant here */
       ldconst(lval->constval,sPRI);
-    sc_allowtags=(short)popstk();       /* restore */
+    sc_allowtags=(uintptr_t)popstk();       /* restore */
     jumplabel(flab2);
     setlabel(flab1);
     needtoken(':');
@@ -1587,8 +1587,8 @@ static int primary(value *lval)
   symbol *sym;
 
   if (matchtoken('(')){         /* sub-expression - (expression,...) */
-    pushstk((stkitem)sc_intest);
-    pushstk((stkitem)sc_allowtags);
+    pushstk((stkitem)(uintptr_t)sc_intest);
+    pushstk((stkitem)(uintptr_t)sc_allowtags);
 
     sc_intest=FALSE;            /* no longer in "test" expression */
     sc_allowtags=TRUE;          /* allow tagnames to be used in parenthesized expressions */
@@ -1599,8 +1599,8 @@ static int primary(value *lval)
     needtoken(')');
     lexclr(FALSE);              /* clear lex() push-back, it should have been
                                  * cleared already by needtoken() */
-    sc_allowtags=(short)popstk();
-    sc_intest=(short)popstk();
+    sc_allowtags=(uintptr_t)popstk();
+    sc_intest=(uintptr_t)popstk();
     return lvalue;
   } /* if */
 

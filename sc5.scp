@@ -1,0 +1,308 @@
+/*  Small compiler - Error message strings (plain and compressed formats)
+ *
+ *  Copyright (c) ITB CompuPhase, 2000-2005
+ *
+ *  This software is provided "as-is", without any express or implied warranty.
+ *  In no event will the authors be held liable for any damages arising from
+ *  the use of this software.
+ *
+ *  Permission is granted to anyone to use this software for any purpose,
+ *  including commercial applications, and to alter it and redistribute it
+ *  freely, subject to the following restrictions:
+ *
+ *  1.  The origin of this software must not be misrepresented; you must not
+ *      claim that you wrote the original software. If you use this software in
+ *      a product, an acknowledgment in the product documentation would be
+ *      appreciated but is not required.
+ *  2.  Altered source versions must be plainly marked as such, and must not be
+ *      misrepresented as being the original software.
+ *  3.  This notice may not be removed or altered from any source distribution.
+ *
+ *  Version: $Id: sc5.sch,v 1.14 2005-01-03 09:57:43+01 thiadmer Exp $
+ */
+
+SC_FUNC int strexpand(char *dest, unsigned char *source, int maxlen, unsigned char pairtable[128][2]);
+
+#define SCPACK_TABLE errstr_table
+/*-*SCPACK start of pair table, do not change or remove this line */
+unsigned char errstr_table[][2] = {
+  {101,32}, {116,32}, {111,110}, {105,110}, {97,114}, {105,130}, {100,32}, {101,114}, {101,110}, {97,108}, {115,32}, {116,133}, {37,115}, {117,110}, {114,101}, {34,140},
+  {143,34}, {97,110}, {121,32}, {117,109}, {110,111}, {111,114}, {100,101}, {118,137}, {114,97}, {97,116}, {115,105}, {139,32}, {115,116}, {101,134}, {41,10}, {148,129},
+  {98,108}, {117,115}, {141,99}, {32,144}, {102,162}, {111,108}, {105,134}, {132,152}, {97,32}, {151,166}, {136,129}, {103,147}, {132,171}, {131,169}, {164,155}, {135,32},
+  {109,98}, {99,104}, {105,116}, {115,121}, {101,120}, {103,32}, {149,32}, {176,165}, {179,183}, {111,102}, {167,146}, {101,100}, {97,115}, {115,133}, {101,10}, {112,142},
+  {97,160}, {185,32}, {172,170}, {150,102}, {136,116}, {98,128}, {161,129}, {99,130}, {105,138}, {115,10}, {109,198}, {192,128}, {34,32}, {118,132}, {163,10}, {44,32},
+  {111,32}, {100,105}, {205,105}, {117,108}, {99,116}, {154,122}, {210,203}, {58,206}, {109,97}, {101,108}, {108,111}, {195,131}, {101,138}, {199,156}, {137,32}, {145,32},
+  {115,189}, {180,191}, {202,197}, {104,97}, {116,97}, {132,97}, {225,224}, {102,105}, {101,109}, {99,111}, {111,112}, {145,129}, {234,135}, {110,147}, {144,158}, {131,181},
+  {116,104}, {112,111}, {109,153}, {110,32}, {184,163}, {32,40}, {98,175}, {242,177}, {119,178}, {228,181}, {105,99}, {116,111}, {237,246}, {151,117}, {108,128}
+};
+/*-*SCPACK end of pair table, do not change or remove this line */
+
+static char *errmsg[] = {
+#ifdef SCPACK
+/*001*/  "expected token: \"%s\", but found \"%s\"\n",
+/*002*/  "only a single statement (or expression) can follow each \"case\"\n",
+/*003*/  "declaration of a local variable must appear in a compound block\n",
+/*004*/  "function \"%s\" is not implemented\n",
+/*005*/  "function may not have arguments\n",
+/*006*/  "must be assigned to an array\n",
+/*007*/  "operator cannot be redefined\n",
+/*008*/  "must be a constant expression; assumed zero\n",
+/*009*/  "invalid array size (negative or zero)\n",
+/*010*/  "invalid function or declaration\n",
+/*011*/  "invalid outside functions\n",
+/*012*/  "invalid function call, not a valid address\n",
+/*013*/  "no entry point (no public functions)\n",
+/*014*/  "invalid statement; not in switch\n",
+/*015*/  "\"default\" case must be the last case in switch statement\n",
+/*016*/  "multiple defaults in \"switch\"\n",
+/*017*/  "undefined symbol \"%s\"\n",
+/*018*/  "initialization data exceeds declared size\n",
+/*019*/  "not a label: \"%s\"\n",
+/*020*/  "invalid symbol name \"%s\"\n",
+/*021*/  "symbol already defined: \"%s\"\n",
+/*022*/  "must be lvalue (non-constant)\n",
+/*023*/  "array assignment must be simple assignment\n",
+/*024*/  "\"break\" or \"continue\" is out of context\n",
+/*025*/  "function heading differs from prototype\n",
+/*026*/  "no matching \"#if...\"\n",
+/*027*/  "invalid character constant\n",
+/*028*/  "invalid subscript (not an array or too many subscripts): \"%s\"\n",
+/*029*/  "invalid expression, assumed zero\n",
+/*030*/  "compound statement not closed at the end of file\n",
+/*031*/  "unknown directive\n",
+/*032*/  "array index out of bounds (variable \"%s\")\n",
+/*033*/  "array must be indexed (variable \"%s\")\n",
+/*034*/  "argument does not have a default value (argument %d)\n",
+/*035*/  "argument type mismatch (argument %d)\n",
+/*036*/  "empty statement\n",
+/*037*/  "invalid string (possibly non-terminated string)\n",
+/*038*/  "extra characters on line\n",
+/*039*/  "constant symbol has no size\n",
+/*040*/  "duplicate \"case\" label (value %d)\n",
+/*041*/  "invalid ellipsis, array size is not known\n",
+/*042*/  "invalid combination of class specifiers\n",
+/*043*/  "character constant exceeds range for packed string\n",
+/*044*/  "positional parameters must precede all named parameters\n",
+/*045*/  "too many function arguments\n",
+/*046*/  "unknown array size (variable \"%s\")\n",
+/*047*/  "array sizes do not match, or destination array is too small\n",
+/*048*/  "array dimensions do not match\n",
+/*049*/  "invalid line continuation\n",
+/*050*/  "invalid range\n",
+/*051*/  "invalid subscript, use \"[ ]\" operators on major dimensions\n",
+/*052*/  "multi-dimensional arrays must be fully initialized\n",
+/*053*/  "exceeding maximum number of dimensions\n",
+/*054*/  "unmatched closing brace\n",
+/*055*/  "start of function body without function header\n",
+/*056*/  "arrays, local variables and function arguments cannot be public (variable \"%s\")\n",
+/*057*/  "unfinished expression before compiler directive\n",
+/*058*/  "duplicate argument; same argument is passed twice\n",
+/*059*/  "function argument may not have a default value (variable \"%s\")\n",
+/*060*/  "multiple \"#else\" directives between \"#if ... #endif\"\n",
+/*061*/  "\"#elseif\" directive follows an \"#else\" directive\n",
+/*062*/  "number of operands does not fit the operator\n",
+/*063*/  "function result tag of operator \"%s\" must be \"%s\"\n",
+/*064*/  "cannot change predefined operators\n",
+/*065*/  "function argument may only have a single tag (argument %d)\n",
+/*066*/  "function argument may not be a reference argument or an array (argument \"%s\")\n",
+/*067*/  "variable cannot be both a reference and an array (variable \"%s\")\n",
+/*068*/  "invalid rational number precision in #pragma\n",
+/*069*/  "rational number format already defined\n",
+/*070*/  "rational number support was not enabled\n",
+/*071*/  "user-defined operator must be declared before use (function \"%s\")\n",
+/*072*/  "\"sizeof\" operator is invalid on \"function\" symbols\n",
+/*073*/  "function argument must be an array (argument \"%s\")\n",
+/*074*/  "#define pattern must start with an alphabetic character\n",
+/*075*/  "input line too long (after substitutions)\n",
+/*076*/  "syntax error in the expression, or invalid function call\n",
+/*077*/  "malformed UTF-8 encoding, or corrupted file: %s\n",
+/*078*/  "function uses both \"return\" and \"return <value>\"\n",
+/*079*/  "inconsistent return types (array & non-array)\n",
+/*080*/  "unknown symbol, or not a constant symbol (symbol \"%s\")\n",
+/*081*/  "cannot take a tag as a default value for an indexed array parameter (symbol \"%s\")\n"
+#else
+  "\264pe\324\235\373k\210:\243\317bu\201fo\215\206\220\012",
+  "\202l\222\250s\203g\376\234\231\350\252(\266\346) c\337f\245\332w ea\261 \042c\274e\042\012",
+  "\226cl\345\233\301\250\332c\336\326\312appe\204 \203 \250\351m\361\215\206\240ock\012",
+  "\256\220 \310\237impl\350\304\273\012",
+  "\256\330\222\237\343v\200\254\304\311",
+  "\342\274\232gn\235t\320\337\247y\012",
+  "\354\231\266c\221\237\305\216\333\273\012",
+  "\342\250\335\353\346; \274s\223\235z\207o\012",
+  "\255\272\325\200(neg\231iv\200\266z\207o\236",
+  "\255\256\266\226cl\345\213\012",
+  "\255out\232d\200\244\213\311",
+  "\255\256c\211l\317\237\250\251add\216s\311",
+  "\224 \304r\222\361\203\201(\224 pu\240\372 \244\213s\236",
+  "\255\234\231\350\304; \237\203 s\370\261\012",
+  "\042\303a\323t\314c\274\200\342\360\200l\274\201c\274\200\203 s\370\261 \234\231\350\304\012",
+  "m\323tip\376\303a\323t\212\203 \042s\370\261\042\012",
+  "\215\333\235\270\316",
+  "\203\262i\211iza\233d\231\250\264ce\273\212\226cl\204\235\325\276",
+  "\237\250lab\331\327",
+  "\255\270 nam\200\220\012",
+  "\270 \211\216ad\222\333\273\327",
+  "\342l\375\200(n\202-\335\221t\236",
+  "\272\274\232gnm\252\342\232mp\376\274\232gnm\304\012",
+  "\042b\216ak\314\266\042\307t\203ue\314\310ou\201\301\307t\264t\012",
+  "\256head\357\321ff\207\212from pro\373typ\276",
+  "\224 \367\357\042#if...\042\012",
+  "\255\261\345\324\257\335\221t\012",
+  "\255subscrip\201(\237\337\272\266\373\320m\221\222subscripts)\327",
+  "\255\346\317\274s\223\235z\207o\012",
+  "\351m\361\215\206\234\231\350\252\237c\332s\235a\201\360\200\210\206\301\347l\276",
+  "\215k\224w\363\321\216\324iv\276",
+  "\272\203\226x ou\201\301bo\215d\212(\326\356",
+  "\272\342\203\226x\235(\326\356",
+  "\302do\334\237\343v\200\250\303a\323\201\375\200(\302%d\236",
+  "\302typ\200mis\367\365\302%d\236",
+  "\350pt\222\234\231\350\304\012",
+  "\255\234r\357(\361s\232\240\222n\202-t\207m\203\231\235\234r\203g\236",
+  "\264t\230 \261\345\324\207\212\202 l\203\276",
+  "\335\353\270 \343\212\224 \325\276",
+  "dupl\372\231\200\042c\274e\314lab\331\365\375\200%d\236",
+  "\255\331lip\232s\317\272\325\200\310\237k\224wn\012",
+  "\255\351\260\203a\233\301cl\274\212speci\347\207\311",
+  "\261\345\324\257\335\353\264ce\273\212r\221g\200f\266pack\235\234r\203g\012",
+  "\361\232\213\336p\345met\207\212\312\277c\273\200\211l nam\235p\345met\207\311",
+  "\373\320m\221\222\256\254\304\311",
+  "\215k\224w\363\272\325\200(\326\356",
+  "\272\325\334d\320\237\367\317\266\226\234\203a\233\272\310\373\320sm\211l\012",
+  "\272\321m\210\275\212d\320\237\367\012",
+  "\255l\203\200\307t\203ua\213\012",
+  "\255r\221g\276",
+  "\255subscript\317\241\200\042[ ]\314\354\231\225\212\202 \330j\266\321m\210\275\311",
+  "m\323ti-\321m\210\275\336\247y\212\342f\323l\222\203\262i\211iz\273\012",
+  "\264ce\273\357\330xim\223 \374\301\321m\210\275\311",
+  "\215\367\235c\332s\357b\230c\276",
+  "\234\204\201\301\256bod\222\370hou\201\256head\207\012",
+  "\247ys\317\332c\336\322\300\334\221\206\256\254\304\212c\221\237\305pu\240\372\365\326\356",
+  "\215f\203ish\235\346 bef\225\200\351mpil\257\321\216\324iv\276",
+  "dupl\372\231\200\254\304; sam\200\302\310p\274s\235tw\372\276",
+  "\256\302\330\222\237\343v\200\250\303a\323\201\375\200(\326\356",
+  "m\323tip\376\042#\331se\314\321\216\324iv\334betwe\210 \042#if ... #\210\321f\042\012",
+  "\042#\331seif\314\321\216\324iv\200f\245\332w\212\337\042#\331se\314\321\216\324iv\276",
+  "\374\301\354\221d\212do\334\237\347\201\360\200\354\231\225\012",
+  "\256\216s\323\201\371\301\354\231\225\243 \342\220\012",
+  "c\221\237\261\221g\200\277\333\235\354\231\225\311",
+  "\256\302\330\222\202l\222\343v\200\250s\203g\376\371(\302%d\236",
+  "\256\302\330\222\237\305\250\216f\207\210c\200\302\266\337\272(\302\356",
+  "\326c\221\237\305bo\360 \250\216f\207\210c\200\221\206\337\272(\326\356",
+  "\255\230\213\336\374\277ci\275 \203 #p\230g\330\012",
+  "\230\213\336\374f\225\330\201\211\216ad\222\333\273\012",
+  "\230\213\336\374supp\225\201wa\212\237\210\300\273\012",
+  "\241\207-\333\235\354\231\266\342\226cl\204\235bef\225\200\241\200(\256\356",
+  "\042\325e\271\314\354\231\266\310\255\202 \042\244\213\314\270\311",
+  "\256\302\342\337\272(\302\356",
+  "#\333\200p\231t\207\363\312\234\204\201\370h \337\211p\343bet\372 \261\345\324\207\012",
+  "\203pu\201l\203\200\373\320l\202\265(aft\257sub\234\262u\213s\236",
+  "\263n\344x \207r\266\203 \360\200\346\317\266\255\256c\211l\012",
+  "m\211f\225m\235UTF-8 \210\351d\203g\317\266c\225rupt\235\347le: \214\012",
+  "\256\241\334bo\360 \042\216turn\314\221\206\042\216tur\363<\375e>\042\012",
+  "\203\307\232\234\252\216tur\363typ\334(\272& n\202-\247y\236",
+  "\215k\224w\363\270\317\266\237\250\335\353\270\365\364\236",
+  "c\221\237\344k\200\250\371a\212\250\303a\323\201\375\200f\266\337\203\226x\235\272p\345met\257(\364\236"
+#endif
+       };
+
+static char *fatalmsg[] = {
+#ifdef SCPACK
+/*100*/  "cannot read from file: \"%s\"\n",
+/*101*/  "cannot write to file: \"%s\"\n",
+/*102*/  "table overflow: \"%s\"\n",
+          /* table can be: loop table
+           *               literal table
+           *               staging buffer
+           *               option table (response file)
+           *               peephole optimizer table
+           */
+/*103*/  "insufficient memory\n",
+/*104*/  "invalid assembler instruction \"%s\"\n",
+/*105*/  "numeric overflow, exceeding capacity\n",
+/*106*/  "compaction buffer overflow\n",
+/*107*/  "too many error messages on one line\n",
+/*108*/  "codepage mapping file not found\n",
+/*109*/  "invalid path: \"%s\"\n",
+/*110*/  "assertion failed: %s\n",
+/*111*/  "user error: %s\n"
+#else
+  "c\221\237\216a\206from \347le\327",
+  "c\221\237wr\262\200t\320\347le\327",
+  "t\313ov\207f\332w\327",
+  "\203suf\347ci\252m\350\225y\012",
+  "\255\274s\350\240\257\203\234ruc\233\220\012",
+  "\355\207\372 ov\207f\332w\317\264ce\273\357capac\262y\012",
+  "\351mpac\233buff\257ov\207f\332w\012",
+  "\373\320m\221\222\207r\266messag\334\202 \202\200l\203\276",
+  "\351\226pag\200\330pp\357\347\376\237fo\215d\012",
+  "\255p\231h\327",
+  "\274s\207\233fail\273: \214\012",
+  "\241\257\207r\225: \214\012"
+#endif
+       };
+
+static char *warnmsg[] = {
+#ifdef SCPACK
+/*200*/  "symbol \"%s\" is truncated to %d characters\n",
+/*201*/  "redefinition of constant/macro (symbol \"%s\")\n",
+/*202*/  "number of arguments does not match definition\n",
+/*203*/  "symbol is never used: \"%s\"\n",
+/*204*/  "symbol is assigned a value that is never used: \"%s\"\n",
+/*205*/  "redundant code: constant expression is zero\n",
+/*206*/  "redundant test: constant expression is non-zero\n",
+/*207*/  "unknown #pragma\n",
+/*208*/  "function with tag result used before definition, forcing reparse\n",
+/*209*/  "function \"%s\" should return a value\n",
+/*210*/  "possible use of symbol before initialization: \"%s\"\n",
+/*211*/  "possibly unintended assignment\n",
+/*212*/  "possibly unintended bitwise operation\n",
+/*213*/  "tag mismatch\n",
+/*214*/  "possibly a \"const\" array argument was intended: \"%s\"\n",
+/*215*/  "expression has no effect\n",
+/*216*/  "nested comment\n",
+/*217*/  "loose indentation\n",
+/*218*/  "old style prototypes used with optional semicolumns\n",
+/*219*/  "local variable \"%s\" shadows a variable at a preceding level\n",
+/*220*/  "expression with tag override must appear between parentheses\n",
+/*221*/  "label name \"%s\" shadows tag name\n",
+/*222*/  "number of digits exceeds rational number precision\n",
+/*223*/  "redundant \"sizeof\": argument size is always 1 (symbol \"%s\")\n",
+/*224*/  "indeterminate array size in \"sizeof\" expression (symbol \"%s\")\n",
+/*225*/  "unreachable code\n",
+/*226*/  "a variable is assigned to itself (symbol \"%s\")\n",
+/*227*/  "more initiallers than enum fields\n",
+/*228*/  "length of initialler exceeds size of the enum field\n",
+/*229*/  "index tag mismatch (symbol \"%s\")\n"
+#else
+  "\364 \310tr\242\231\235t\320%\206\261\345\324\207\311",
+  "\216\333i\233\301\335\221t/\330cr\320(\364\236",
+  "\374\301\254\304\212do\334\237\367 \333i\213\012",
+  "\270 \310nev\257\241\273\327",
+  "\270 \310\274\232gn\235\250\375\200t\343\201\310nev\257\241\273\327",
+  "\216d\215d\353\351\226: \335\353\346 \310z\207o\012",
+  "\216d\215d\353te\234: \335\353\346 \310n\202-z\207o\012",
+  "\215k\224w\363#p\230g\330\012",
+  "\256\370h \371\216s\323\201\241\235bef\225\200\333i\213\317f\225c\357\216p\204s\276",
+  "\256\220 sho\323\206\216tur\363\250\375\276",
+  "\361s\232\240\200\241\200\301\270 bef\225\200\203\262i\211iza\213\327",
+  "\361s\232\240\222\215\203t\210\226\206\274\232gnm\304\012",
+  "\361s\232\240\222\215\203t\210\226\206b\262wis\200\354a\213\012",
+  "\371mis\367\012",
+  "\361s\232\240\222\250\042\335\314\272\302wa\212\203t\210\226d\327",
+  "\346 \343\212\224 effe\324\012",
+  "ne\234\235\351mm\304\012",
+  "\332os\200\203d\304a\213\012",
+  "\245\206\234y\376pro\373typ\334\241\235\370h \352\213\336s\350\372\245\223n\311",
+  "\332c\336\326\220 s\343dow\212\250\326a\201\250\277c\273\357lev\331\012",
+  "\346 \370h \371ov\207rid\200\312appe\204 betwe\210 p\204\304hese\311",
+  "lab\331 nam\200\220 s\343dow\212\371nam\276",
+  "\374\301\321g\262\212\264ce\273\212\230\213\336\374\277ci\275\012",
+  "\216d\215d\353\042\325e\271\042: \302\325\200\310\211way\2121\365\364\236",
+  "\203\226t\207m\203\231\200\272\325\200\203 \042\325e\271\314\346\365\364\236",
+  "\215\216a\261\313\351\226\012",
+  "\250\326\310\274\232gn\235t\320\262s\331f\365\364\236",
+  "m\225\200\203\262i\211l\207\212\360\337\210\223 \347\331d\311",
+  "l\210g\360 \301\203\262i\211l\257\264ce\273\212\325\200\301\360\200\210\223 \347\331d\012",
+  "\203\226x \371mis\367\365\364\236"
+#endif
+       };

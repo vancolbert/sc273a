@@ -1621,7 +1621,7 @@ static void declglb(char *firstname,int firsttag,int fpublic,int fstatic,int sto
   int numdim,level;
   short filenum;
   symbol *sym;
-  constvalue *enumroot;
+  constvalue *enumroot=0;
   #if !defined NDEBUG
     cell glbdecl=0;
   #endif
@@ -1746,7 +1746,7 @@ static int declloc(int fstatic)
   int idxtag[sDIMEN_MAX];
   char name[sNAMEMAX+1];
   symbol *sym;
-  constvalue *enumroot;
+  constvalue *enumroot=0;
   cell val,size;
   char *str;
   value lval = {0};
@@ -1754,7 +1754,7 @@ static int declloc(int fstatic)
   int dim[sDIMEN_MAX];
   int numdim,level;
   int fconst;
-  int staging_start;
+  int staging_start=0;
 
   fconst=matchtoken(tCONST);
   do {
@@ -1779,7 +1779,7 @@ static int declloc(int fstatic)
      * of a global variable or to that of a local variable at a lower
      * level might indicate a bug.
      */
-    if ((sym=findloc(name))!=NULL && sym->compound!=nestlevel || findglb(name)!=NULL)
+    if (((sym=findloc(name))!=NULL && sym->compound!=nestlevel) || findglb(name)!=NULL)
       error(219,name);                  /* variable shadows another symbol */
     while (matchtoken('[')){
       ident=iARRAY;
@@ -1918,7 +1918,7 @@ static int base;
 
   assert(cur>=0 && cur<numdim);
   assert(increment>=0);
-  assert(cur>0 && startlit==-1 || startlit>=0 && startlit<=litidx);
+  assert((cur>0 && startlit==-1) || (startlit>=0 && startlit<=litidx));
   if (cur==0)
     base=startlit;
   if (cur==numdim-1)
@@ -2579,7 +2579,7 @@ static int operatoradjust(int opertok,symbol *sym,char *opername,int resulttag)
       error(62);      /* number or placement of the operands does not fit the operator */
   } /* switch */
 
-  if (tags[0]==0 && (opertok!='=' && tags[1]==0 || opertok=='=' && resulttag==0))
+  if (tags[0]==0 && ((opertok!='=' && tags[1]==0) || (opertok=='=' && resulttag==0)))
     error(64);        /* cannot change predefined operators */
 
   /* change the operator name */
@@ -2763,7 +2763,7 @@ static void funcstub(int native)
 
   tok=lex(&val,&str);
   if (native) {
-    if (tok==tPUBLIC || tok==tSTOCK || tok==tSTATIC || tok==tSYMBOL && *str==PUBLIC_CHAR)
+    if (tok==tPUBLIC || tok==tSTOCK || tok==tSTATIC || (tok==tSYMBOL && *str==PUBLIC_CHAR))
       error(42);                /* invalid combination of class specifiers */
   } else {
     if (tok==tPUBLIC || tok==tSTOCK || tok==tSTATIC)
@@ -2874,7 +2874,7 @@ static int newfunc(char *firstname,int firsttag,int fpublic,int fstatic,int stoc
     tag= (firsttag>=0) ? firsttag : sc_addtag(NULL);
     tok=lex(&val,&str);
     assert(!fpublic);
-    if (tok==tNATIVE || tok==tPUBLIC && stock)
+    if (tok==tNATIVE || (tok==tPUBLIC && stock))
       error(42);                /* invalid combination of class specifiers */
     if (tok==tOPERATOR) {
       opertok=operatorname(symbolname);
@@ -3211,7 +3211,7 @@ static int declargs(symbol *sym)
         error(10);                      /* illegal function or declaration */
       } /* switch */
     } while (tok=='&' || tok==tLABEL || tok==tCONST
-             || tok!=tELLIPS && matchtoken(',')); /* more? */
+             || (tok!=tELLIPS && matchtoken(','))); /* more? */
     /* if the next token is not ",", it should be ")" */
     needtoken(')');
   } /* if */
@@ -3415,7 +3415,7 @@ static int find_xmltag(char *source,char *xmltag,char *xmlparam,char *xmlvalue,
   assert(inner_length!=NULL);
 
   /* both NULL or both non-NULL */
-  assert(xmlvalue!=NULL && xmlparam!=NULL || xmlvalue==NULL && xmlparam==NULL);
+  assert((xmlvalue!=NULL && xmlparam!=NULL) || (xmlvalue==NULL && xmlparam==NULL));
 
   xmltag_len=strlen(xmltag);
   xmlparam_len= (xmlparam!=NULL) ? strlen(xmlparam) : 0;
@@ -3572,7 +3572,7 @@ static void make_report(symbol *root,FILE *log,char *sourcefile)
       continue;
     if ((sym->usage & uREAD)==0)
       continue;
-    fprintf(log,"\t\t<member name=\"T:%s\" value=\"%ld\">\n",funcdisplayname(symname,sym->name),sym->addr);
+    fprintf(log,"\t\t<member name=\"T:%s\" value=\"%d\">\n",funcdisplayname(symname,sym->name),sym->addr);
     if (sym->tag!=0) {
       tagsym=find_tag_byval(sym->tag);
       assert(tagsym!=NULL);
@@ -3582,7 +3582,7 @@ static void make_report(symbol *root,FILE *log,char *sourcefile)
     if ((enumroot=sym->dim.enumlist)!=NULL) {
       enumroot=enumroot->next;  /* skip root */
       while (enumroot!=NULL) {
-        fprintf(log,"\t\t\t<member name=\"C:%s\" value=\"%ld\">\n",funcdisplayname(symname,enumroot->name),enumroot->value);
+        fprintf(log,"\t\t\t<member name=\"C:%s\" value=\"%d\">\n",funcdisplayname(symname,enumroot->name),enumroot->value);
         /* find the constant with this name and get the tag */
         ref=findglb(enumroot->name);
         if (ref!=NULL) {
@@ -3619,7 +3619,7 @@ static void make_report(symbol *root,FILE *log,char *sourcefile)
       continue;
     if ((sym->usage & uREAD)==0 || (sym->usage & (uENUMFIELD | uENUMROOT))!=0)
       continue;
-    fprintf(log,"\t\t<member name=\"C:%s\" value=\"%ld\">\n",funcdisplayname(symname,sym->name),sym->addr);
+    fprintf(log,"\t\t<member name=\"C:%s\" value=\"%d\">\n",funcdisplayname(symname,sym->name),sym->addr);
     if (sym->tag!=0) {
       tagsym=find_tag_byval(sym->tag);
       assert(tagsym!=NULL);
@@ -4053,9 +4053,8 @@ static constvalue *insert_constval(constvalue *prev,constvalue *next,char *name,
 {
   constvalue *cur;
 
-  if ((cur=(constvalue*)malloc(sizeof(constvalue)))==NULL)
+  if ((cur=(constvalue*)calloc(1,sizeof(constvalue)))==NULL)
     error(103);       /* insufficient memory (fatal error) */
-  memset(cur,0,sizeof(constvalue));
   if (name!=NULL) {
     assert(strlen(name)<sNAMEMAX);
     strcpy(cur->name,name);
@@ -4424,7 +4423,7 @@ static void test(int label,int parens,int invert)
   if (parens)
     needtoken(')');
   if (ident==iARRAY || ident==iREFARRAY) {
-    char *ptr=(sym->name!=NULL) ? sym->name : "-unknown-";
+    char *ptr=(*sym->name) ? sym->name : "-unknown-";
     error(33,ptr);              /* array must be indexed */
   } /* if */
   if (ident==iCONSTEXPR) {      /* constant expression */
@@ -4862,7 +4861,7 @@ static void doreturn(void)
     if ((rettype & uRETVALUE)!=0) {
       int retarray=(ident==iARRAY || ident==iREFARRAY);
       /* there was an earlier "return" statement in this function */
-      if (sub==NULL && retarray || sub!=NULL && !retarray)
+      if ((sub==NULL && retarray) || (sub!=NULL && !retarray))
         error(79);                      /* mixing "return array;" and "return value;" */
     } /* if */
     rettype|=uRETVALUE;                 /* function returns a value */
@@ -4871,7 +4870,7 @@ static void doreturn(void)
     if (!matchtag(curfunc->tag,tag,TRUE))
       error(213);                       /* tagname mismatch */
     if (ident==iARRAY || ident==iREFARRAY) {
-      int dim[sDIMEN_MAX],numdim;
+      int dim[sDIMEN_MAX],numdim=0;
       cell arraysize;
       assert(sym!=NULL);
       if (sub!=NULL) {

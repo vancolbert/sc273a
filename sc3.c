@@ -842,10 +842,12 @@ static int hier14(value *lval1)
     {
       int same=TRUE;
       assert(lval2.arrayidx==arrayidx2);
-      for (i=0; i<sDIMEN_MAX; i++)
+      for (i=0; i<sDIMEN_MAX; i++) {
         same=same && (lval3.arrayidx[i]==lval2.arrayidx[i]);
-        if (same)
-          error(226,lval3.sym->name);   /* self-assignment */
+      }
+      if (same) {
+        error(226,lval3.sym->name);   /* self-assignment */
+      }
     } /* if */
   } else {
     if (oper){
@@ -920,7 +922,7 @@ static int hier14(value *lval1)
     } /* if */
     if (lval3.sym->dim.array.level!=level)
       return error(48); /* array dimensions must match */
-    else if (ltlength<val || exactmatch && ltlength>val || val==0)
+    else if (ltlength<val || (exactmatch && ltlength>val) || val==0)
       return error(47); /* array sizes must match */
     else if (lval3.ident!=iARRAYCELL && !matchtag(lval3.sym->x.idxtag,idxtag,TRUE))
       error(229,(lval2.sym!=NULL) ? lval2.sym->name : lval3.sym->name); /* index tag mismatch */
@@ -1004,10 +1006,10 @@ static int hier13(value *lval)
     array1= (lval->ident==iARRAY || lval->ident==iREFARRAY);
     array2= (lval2.ident==iARRAY || lval2.ident==iREFARRAY);
     if (array1 && !array2) {
-      char *ptr=(lval->sym->name!=NULL) ? lval->sym->name : "-unknown-";
+      char *ptr=(*lval->sym->name) ? lval->sym->name : "-unknown-";
       error(33,ptr);            /* array must be indexed */
     } else if (!array1 && array2) {
-      char *ptr=(lval2.sym->name!=NULL) ? lval2.sym->name : "-unknown-";
+      char *ptr=(*lval2.sym->name) ? lval2.sym->name : "-unknown-";
       error(33,ptr);            /* array must be indexed */
     } /* if */
     /* ??? if both are arrays, should check dimensions */
@@ -1095,7 +1097,7 @@ static int hier2(value *lval)
   int tag,paranthese;
   cell val;
   char *st;
-  symbol *sym;
+  symbol *sym=0;
   int saveresult;
 
   tok=lex(&val,&st);
@@ -1218,7 +1220,7 @@ static int hier2(value *lval)
     lval->constval=1;           /* preset */
     if (sym->ident==iARRAY || sym->ident==iREFARRAY) {
       int level;
-      symbol *idxsym;
+      symbol *idxsym=0;
       for (level=0; matchtoken('['); level++) {
         idxsym=NULL;
         if (level==sym->dim.array.level && matchtoken(tSYMBOL)) {
@@ -1264,7 +1266,7 @@ static int hier2(value *lval)
     } /* if */
     if (sym->ident==iARRAY || sym->ident==iREFARRAY) {
       int level;
-      symbol *idxsym;
+      symbol *idxsym=0;
       for (level=0; matchtoken('['); level++) {
         idxsym=NULL;
         if (level==sym->dim.array.level && matchtoken(tSYMBOL)) {
@@ -1431,7 +1433,7 @@ restart:
         } /* if */
         if (close==']') {
           /* normal array index */
-          if (lval2.constval<0 || sym->dim.array.length!=0 && sym->dim.array.length<=lval2.constval)
+          if (lval2.constval<0 || (sym->dim.array.length!=0 && sym->dim.array.length<=lval2.constval))
             error(32,sym->name);        /* array index out of bounds */
           if (lval2.constval!=0) {
             /* don't add offsets for zero subscripts */
@@ -1448,8 +1450,8 @@ restart:
           } /* if */
         } else {
           /* character index */
-          if (lval2.constval<0 || sym->dim.array.length!=0
-              && sym->dim.array.length*((8*sizeof(cell))/sCHARBITS)<=(ucell)lval2.constval)
+          if (lval2.constval<0 || (sym->dim.array.length!=0
+              && sym->dim.array.length*((8*sizeof(cell))/sCHARBITS)<=(ucell)lval2.constval))
             error(32,sym->name);        /* array index out of bounds */
           if (lval2.constval!=0) {
             /* don't add offsets for zero subscripts */
@@ -1972,8 +1974,8 @@ static void callfunction(symbol *sym,value *lval_result,int matchparanthesis)
                  * function argument; a literal string may be smaller than
                  * the function argument.
                  */
-                if (lval.constval>0 && arg[argidx].dim[0]!=lval.constval
-                    || lval.constval<0 && arg[argidx].dim[0] < -lval.constval)
+                if ((lval.constval>0 && arg[argidx].dim[0]!=lval.constval)
+                    || (lval.constval<0 && arg[argidx].dim[0] < -lval.constval))
                   error(47);      /* array sizes must match */
               } /* if */
             } /* if */
@@ -2223,7 +2225,7 @@ static int commutative(void (*oper)())
 static int constant(value *lval)
 {
   int tok,index,ident;
-  cell val,item,cidx;
+  cell val,item=0,cidx;
   char *st;
   symbol *sym;
 

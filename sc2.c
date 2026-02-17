@@ -583,7 +583,7 @@ static int htoi(cell *val,const unsigned char *curptr)
 }
 
 #if defined __GNUC__
-static double pow10(int value)
+static double sc_pow10(int value)
 {
   double res=1.0;
   while (value>=4) {
@@ -678,7 +678,7 @@ static int ftoi(cell *val,const unsigned char *curptr)
       ptr++;
     } /* while */
     #if defined __GNUC__
-      fmult=pow10(exp*sign);
+      fmult=sc_pow10(exp*sign);
     #else
       fmult=pow(10,exp*sign);
     #endif

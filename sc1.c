@@ -466,22 +466,10 @@ int sc_compile(int argc, char *argv[])
   assert(get_sourcefile(0)!=NULL);  /* there must be at least one source file */
   if (get_sourcefile(1)!=NULL) {
     /* there are at least two or more source files */
-    char *tname,*sname;
+    char tname[512]="smallXXXXXX",*sname;
     FILE *ftmp,*fsrc;
     int fidx;
-    #if defined	__WIN32__ || defined _WIN32
-      tname=_tempnam(NULL,"small");
-    #elif defined __MSDOS__ || defined _Windows
-      tname=tempnam(NULL,"small");
-    #elif defined(MACOS) && !defined(__MACH__)
-      /* tempnam is not supported for the Macintosh CFM build. */
-      error(104,get_sourcefile(1));
-      tname=NULL;
-      sname=NULL;
-    #else
-      tname=tempnam(NULL,"small");
-    #endif
-    ftmp=(FILE*)sc_createsrc(tname);
+    ftmp=fdopen(mkstemp(tname),"w");
     for (fidx=0; (sname=get_sourcefile(fidx))!=NULL; fidx++) {
       unsigned char tstring[128];
       fsrc=(FILE*)sc_opensrc(sname);
@@ -498,7 +486,6 @@ int sc_compile(int argc, char *argv[])
     } /* for */
     sc_closesrc(ftmp);
     strcpy(inpfname,tname);
-    free(tname);
   } else {
     strcpy(inpfname,get_sourcefile(0));
   } /* if */
